@@ -3,7 +3,7 @@
 
 total_album_count <- function(){
   total_albums <- nrow(album_data)
-    print(paste0("Albums in the database: ", total_albums - 1))
+    print(paste0("Albums in the database: ", total_albums))
   }
 
 #Find the total number of bands in the data set.
