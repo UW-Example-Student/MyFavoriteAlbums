@@ -3,14 +3,17 @@
 # Allow end user to choose to include EPs and Live albums or not
 
 favorite_bands <- function(min_albums.var, live_ep.var){
-
   if (live_ep.var == TRUE) {
     # Get rid of EPs and Live albums if condition is TRUE
-    album_data_checked <- select(filter(album_data, EP != "EP" & Live != "Live"), Year, Ranking, Album, Artist, Rating, Vinyl, EP, Live)
-  } else {
+    album_data_checked <- select(filter(album_data, EP != "EP" | is.na(EP)), Year, Ranking, Album, Artist, Rating, Vinyl, EP, Live)
+    album_data_checked <- select(filter(album_data_checked, Live != "Live" | is.na(Live)), Year, Ranking, Album, Artist, Rating, Vinyl, EP, Live)
+      } else {
     album_data_checked <- album_data
   }
-
+  #Avoid running aggregate functions on empty data sets
+    if (nrow(album_data_checked) == 0) {
+    print("Data frame is empty")
+  } else {
   #Find the average rating for each artist
   avg_per_band <- aggregate(Rating ~ Artist, album_data_checked, mean)
 
@@ -22,4 +25,5 @@ favorite_bands <- function(min_albums.var, live_ep.var){
 
   #Return only artists with at least X rated albums
   fav_artists <- top_band_data %>% filter(NumAlbums >= as.numeric(min_albums.var)) %>% slice(1:15)
+  }
 }
